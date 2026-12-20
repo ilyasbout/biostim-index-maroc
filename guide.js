@@ -11,7 +11,7 @@ const orgNames=unique(data.flatMap(r=>r.acteurs.split(' · '))),orgText=n=>key(n
 const cropNames=unique([...Object.keys(syn),...data.flatMap(r=>(r.uses||[]).map(x=>x[0])),...'Riz,Blé,Orge,Céréales,Amandier,Noisetier,Bananier,Avocatier,Grandes cultures,Cultures industrielles,Toutes cultures,Pépinières,Palmier dattier,Tomate,Haricot,Pois,Fruits à pépins'.split(',')])
 const matches=(s,w)=>(' '+s+' ').includes(' '+w+' ')||(' '+s+' ').includes(' '+w+'s ')
 for(const [i,r] of data.entries()){
- r.i=i;r.org=r.acteurs?r.acteurs.split(' · '):[];r.firm=key([...r.org.map(orgText),r.manufacturer,r.distributor,r.marque].join(' '))
+ r.i=i;r.org=r.acteurs?r.acteurs.split(' · '):[];r.firm=key([...r.org.map(orgText),r.originator,r.ev.group,r.channel,r.manufacturer,r.distributor,r.marque].join(' '))
  r.ref=[r.nom,r.produit_id,r.oldid,r.variantes,r.cle].map(key).filter(Boolean)
  r.use=[...(r.uses||[])]
  let c=clean(r.cultures).replaceAll('pomme de terre','tuberculepdt').replaceAll('fruits a noyaux','fruits a noyau')
@@ -20,11 +20,11 @@ for(const [i,r] of data.entries()){
  if(words.some(w=>matches(c,w))&&!r.use.some(x=>x[0]===crop))r.use.push([crop,'',r.guide||r.preuve_maroc])
  }
  r.crops=unique(r.use.map(x=>x[0]));r.crop=clean([r.cultures,...r.crops.map(n=>n+' '+(syn[n]||''))].join(' '));r.times=unique(r.use.flatMap(x=>[...x[1]]))
- const s=clean([r.composition,r.sous_familles,r.categorie,r.description].join(' ')),chem=clean((r.listedElements||r.composition).replace(/\bmg\s*[\/.]\s*(l|kg)\b/gi,'').replace(/vitamine\s*b/gi,'').replace(/\bM\.?O\.?\s*[:=]/g,'').replace(/\bMO\b/g,''))
+ const s=clean([r.composition,r.ev.sub,r.sous_familles,r.categorie,r.description].join(' ')),chem=clean((r.listedElements||r.composition).replace(/\bmg\s*[\/.]\s*(l|kg)\b/gi,'').replace(/vitamine\s*b/gi,'').replace(/\bM\.?O\.?\s*[:=]/g,'').replace(/\bMO\b/g,''))
  r.fams=Object.entries({alg:r.algae||/algues?|ascophyll|ecklonia|laminari|kelp|seaweed|alginate|alginique/.test(s),root:r.root||/enracin|rhizogen|stimul.{0,18}racin|developpement (?:du systeme racinaire|des racines)/.test(s),aa:/acides? amin|aminoacid|hydrolysat.{0,10}prote|peptide/.test(s),hum:/humiq|fulviq|leonardite|humate|fulvate/.test(s),stress:/stress|osmoprotect|glycine betaine/.test(s),micro:/mycorhiz|bacteri[e]|bacillus|trichoderma|micro organisme|azotobacter|azospirillum/.test(s),npk:/\bnpk\b/.test(s+' '+clean(r.nom))}).filter(x=>x[1]).map(x=>x[0])
  if(r.pdf||[r.source_composition,r.preuve_maroc,r.guide].some(u=>u&&u.toLowerCase().includes('.pdf')))r.fams.push('pdf');r.elements=Object.keys(patterns).filter(k=>patterns[k].test(chem))
  r.hint=false
  r.ion=r.elements.length>1||r.listedElements?.startsWith("Mélange")?'Mix':r.elements[0]||''
- r.comp=key([r.composition,r.sous_familles,...r.elements.map(k=>k+' '+ions[k])].join(' '))
- r.search=clean([r.nom,r.variantes,r.categorie,r.description,r.composition,r.sous_familles,r.acteurs,r.cultures,r.crop,...r.fams.map(k=>families[k]),...r.times.map(k=>stages[k])].join(' '))
+ r.comp=key([r.composition,r.ev.sub,r.sous_familles,...r.elements.map(k=>k+' '+ions[k])].join(' '))
+ r.search=clean([r.nom,r.variantes,r.categorie,r.description,r.composition,r.ev.sub,r.sous_familles,r.acteurs,r.cultures,r.crop,...r.fams.map(k=>families[k]),...r.times.map(k=>stages[k])].join(' '))
 }
